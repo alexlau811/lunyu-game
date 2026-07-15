@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>論仁論君子 · 心魔對戰</title>
+<style>
+  :root{
+    --ink:#1c1a24;--paper:#12101a;--panel:#1e1b2b;--panel-2:#272338;
+    --gold:#e8b769;--gold-deep:#c9902f;--red:#e5514b;--red-deep:#a4241f;
+    --jade:#4fd6a3;--jade-deep:#2c9e77;--blue:#6cb6ff;
+    --text:#f3ece0;--text-soft:#b3a894;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:"Noto Serif TC","Songti TC",serif;
+    background:radial-gradient(circle at 50% 0%,#2a2440 0%,#12101a 60%);
+    color:var(--text);min-height:100vh;overflow-x:hidden;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:16px 14px 40px;position:relative;}
+  h1,h2,h3{margin:0;font-weight:700;}
+
+  /* ---------- title ---------- */
+  .title{text-align:center;padding:22px 10px 8px;}
+  .title h1{font-size:2.1rem;letter-spacing:.3em;text-indent:.3em;
+    background:linear-gradient(180deg,#ffe6ad,#d69a3c);-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 2px 12px rgba(200,144,47,.25);}
+  .title .sub{color:var(--text-soft);letter-spacing:.18em;font-size:.9rem;margin-top:6px;}
+
+  .btn{border:none;cursor:pointer;font-family:inherit;font-size:1rem;letter-spacing:.08em;
+    padding:12px 30px;border-radius:40px;color:#2a1e08;font-weight:700;
+    background:linear-gradient(180deg,#f4cd82,#d29a37);box-shadow:0 4px 0 #9a6d1e,0 8px 18px rgba(0,0,0,.4);
+    transition:.08s;}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6d1e,0 4px 10px rgba(0,0,0,.4);}
+  .btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold-deep);
+    box-shadow:none;font-weight:400;padding:9px 20px;font-size:.9rem;}
+  .btn.ghost:active{transform:none;background:rgba(232,183,105,.1);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .hidden{display:none !important;}
+
+  /* ---------- start screen ---------- */
+  .home{text-align:center;padding:10px 6px;}
+  .home .hero{font-size:4.6rem;margin:10px 0 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:bob 2.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .home p.desc{color:var(--text-soft);line-height:1.9;max-width:520px;margin:8px auto 22px;font-size:1rem;}
+  .stage-picker{display:flex;flex-direction:column;gap:12px;max-width:460px;margin:0 auto 20px;}
+  .stage-row{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid #322c46;
+    border-radius:16px;padding:14px 18px;cursor:pointer;transition:.15s;text-align:left;}
+  .stage-row:hover{border-color:var(--gold-deep);transform:translateX(4px);}
+  .stage-row.locked{opacity:.45;cursor:not-allowed;}
+  .stage-row .face{font-size:2.4rem;flex:0 0 auto;}
+  .stage-row .info h3{font-size:1.2rem;letter-spacing:.06em;}
+  .stage-row .info small{color:var(--text-soft);}
+  .stage-row .medal{margin-left:auto;font-size:1rem;color:var(--gold);letter-spacing:2px;white-space:nowrap;}
+  .home .toprec{color:var(--text-soft);font-size:.85rem;letter-spacing:.1em;margin-bottom:6px;}
+
+  /* ---------- battle ---------- */
+  #battle{position:relative;}
+  .hud{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:6px 0 4px;}
+  .fighter{flex:1;min-width:0;}
+  .fighter .name{font-size:.95rem;letter-spacing:.08em;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;}
+  .fighter .name .lv{color:var(--text-soft);font-size:.8rem;}
+  .hpbar{height:16px;border-radius:10px;background:#0c0a14;border:1px solid #3a3450;overflow:hidden;position:relative;}
+  .hpfill{height:100%;border-radius:10px;transition:width .45s cubic-bezier(.2,.8,.3,1);}
+  .hp-you .hpfill{background:linear-gradient(90deg,#2c9e77,#4fd6a3);}
+  .hp-foe .hpfill{background:linear-gradient(90deg,#a4241f,#e5514b);}
+  .hptext{position:absolute;right:6px;top:-1px;font-size:.72rem;color:#fff;text-shadow:0 1px 2px #000;line-height:16px;}
+
+  .arena{position:relative;height:210px;margin:10px 0 4px;
+    background:linear-gradient(180deg,rgba(108,182,255,.06),rgba(0,0,0,0) 60%);
+    border-radius:18px;overflow:hidden;}
+  .arena .ground{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.25));border-top:1px solid rgba(255,255,255,.06);}
+  .sprite{position:absolute;bottom:34px;font-size:5.2rem;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));transition:transform .12s;}
+  .sprite.you{left:8%;}
+  .sprite.foe{right:8%;transform:scaleX(-1);}
+  .sprite.you.attack{animation:lunge .35s ease;}
+  .sprite.foe.attack{animation:lungeL .35s ease;}
+  @keyframes lunge{0%{transform:translateX(0)}40%{transform:translateX(140px)}100%{transform:translateX(0)}}
+  @keyframes lungeL{0%{transform:scaleX(-1) translateX(0)}40%{transform:scaleX(-1) translateX(140px)}100%{transform:scaleX(-1) translateX(0)}}
+  .sprite.hit{animation:shake .3s;}
+  @keyframes shake{0%,100%{filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}20%{transform:translateX(-8px) rotate(-4deg)}40%{transform:translateX(8px) rotate(4deg);filter:drop-shadow(0 0 18px var(--red))}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .sprite.foe.hit{animation:shakeF .3s;}
+  @keyframes shakeF{0%,100%{transform:scaleX(-1)}20%{transform:scaleX(-1) translateX(8px) rotate(4deg)}40%{transform:scaleX(-1) translateX(-8px) rotate(-4deg);filter:drop-shadow(0 0 18px var(--gold))}60%{transform:scaleX(-1) translateX(6px)}}
+  .float{position:absolute;font-weight:800;font-size:1.7rem;pointer-events:none;animation:floatUp 1s ease forwards;text-shadow:0 2px 6px #000;z-index:5;}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1;transform:translateY(-10px) scale(1.2)}100%{opacity:0;transform:translateY(-60px) scale(1)}}
+  .combo-badge{position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;}
+  .combo-badge .n{font-size:2.2rem;font-weight:800;color:var(--gold);text-shadow:0 2px 8px #000;line-height:1;}
+  .combo-badge .lbl{font-size:.8rem;letter-spacing:.2em;color:var(--gold);}
+  .particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:4;}
+
+  /* timer */
+  .timerbar{height:9px;border-radius:8px;background:#0c0a14;border:1px solid #3a3450;overflow:hidden;margin:2px 0 12px;}
+  .timerfill{height:100%;background:linear-gradient(90deg,#6cb6ff,#4fd6a3);width:100%;}
+  .timerfill.warn{background:linear-gradient(90deg,#e8b769,#e5514b);}
+
+  /* question */
+  .qbox{background:var(--panel);border:1px solid #322c46;border-radius:16px;padding:16px 18px;}
+  .qmeta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--text-soft);letter-spacing:.1em;margin-bottom:8px;}
+  .qtype{background:var(--panel-2);padding:3px 12px;border-radius:20px;color:var(--gold);}
+  .qtext{font-size:1.28rem;line-height:1.9;margin:2px 0 16px;letter-spacing:.02em;}
+  .qtext .blank{color:var(--gold);border-bottom:2px dashed var(--gold);padding:0 .5em;font-weight:700;}
+  .qtext .hl{color:var(--red);font-size:1.05em;}
+  .opts{display:grid;gap:10px;}
+  @media(min-width:520px){.opts.two{grid-template-columns:1fr 1fr;}}
+  .opt{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel-2);
+    border:1.5px solid #3a3450;border-radius:12px;padding:13px 16px;font-size:1.06rem;color:var(--text);
+    cursor:pointer;transition:.12s;font-family:inherit;line-height:1.5;}
+  .opt:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px);}
+  .opt:disabled{cursor:default;}
+  .opt .k{flex:0 0 auto;width:1.7em;height:1.7em;border-radius:8px;background:#3a3450;color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9em;}
+  .opt.correct{background:rgba(79,214,163,.16);border-color:var(--jade);}
+  .opt.correct .k{background:var(--jade);color:#04231a;}
+  .opt.wrong{background:rgba(229,81,75,.16);border-color:var(--red);}
+  .opt.wrong .k{background:var(--red);color:#2a0605;}
+  .qnote{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:.92rem;line-height:1.7;
+    background:rgba(108,182,255,.08);border-left:3px solid var(--blue);color:#d6e6fb;display:none;}
+  .qnote.show{display:block;}
+
+  .topbtns{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .sndbtn{background:none;border:none;color:var(--text-soft);font-size:1.3rem;cursor:pointer;}
+
+  /* overlay result */
+  .overlay{position:fixed;inset:0;background:rgba(8,6,14,.86);display:flex;align-items:center;justify-content:center;
+    z-index:100;padding:20px;animation:fade .3s;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .card-result{background:var(--panel);border:1px solid #3a3450;border-radius:22px;padding:30px 26px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+  .card-result .rface{font-size:4.4rem;margin-bottom:6px;}
+  .card-result h2{font-size:1.7rem;letter-spacing:.1em;margin-bottom:6px;}
+  .card-result .win{color:var(--jade);}
+  .card-result .lose{color:var(--red);}
+  .card-result p{color:var(--text-soft);line-height:1.8;margin:10px 0 4px;}
+  .card-result .stars{font-size:2rem;color:var(--gold);letter-spacing:8px;margin:10px 0;}
+  .card-result .quote{font-size:.95rem;color:var(--gold);font-style:normal;margin:14px 0 20px;line-height:1.8;}
+  .card-result .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+  .flash{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:0;}
+  .flash.red{background:radial-gradient(circle,rgba(229,81,75,.5),transparent 70%);animation:flashA .3s;}
+  .flash.gold{background:radial-gradient(circle,rgba(232,183,105,.4),transparent 70%);animation:flashA .3s;}
+  @keyframes flashA{0%{opacity:.9}100%{opacity:0}}
+
+  footer{text-align:center;color:#6b6480;font-size:.78rem;margin-top:26px;letter-spacing:.06em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">
+    <h1>心魔對戰</h1>
+    <div class="sub">論仁 · 論君子　｜　答題退敵，修成君子</div>
+  </div>
+  <div id="screen"></div>
+  <footer>孔子及弟子《論語》· 公有領域範文 · 學習用途</footer>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+/* ============================================================
+   內容資料
+   ============================================================ */
+const VERSES = [
+  {part:"論仁",src:"《里仁》",orig:"不仁者不可以久處約，不可以長處樂。仁者安仁，知者利仁。",trans:"沒有仁德的人不能長久處於窮困或安樂；仁者安於仁道，智者因知仁有利而行仁。"},
+  {part:"論仁",src:"《里仁》",orig:"富與貴，是人之所欲也；不以其道得之，不處也。君子無終食之間違仁，造次必於是，顛沛必於是。",trans:"富貴人人想要，但不以正道得來，君子不接受；君子連一頓飯的時間也不違背仁，倉卒、困頓時也必守仁。"},
+  {part:"論仁",src:"《衛靈公》",orig:"志士仁人，無求生以害仁，有殺身以成仁。",trans:"志士仁人不會為求生而害仁，只會犧牲生命去成全仁。"},
+  {part:"論仁",src:"《顏淵》",orig:"克己復禮為仁。一日克己復禮，天下歸仁焉。為仁由己，而由人乎哉？",trans:"約束自己、使言行合禮就是仁；一旦做到，天下都稱許你為仁。行仁全靠自己，哪靠別人？"},
+  {part:"論君子",src:"《學而》",orig:"君子食無求飽，居無求安，敏於事而慎於言，就有道而正焉，可謂好學也已。",trans:"君子飲食不求飽、居住不求安，做事勤敏、說話謹慎，親近有道之人來匡正自己，就算好學了。"},
+  {part:"論君子",src:"《述而》",orig:"君子坦蕩蕩，小人長戚戚。",trans:"君子心境寬廣安定，小人常懷憂懼不安。"},
+  {part:"論君子",src:"《顏淵》",orig:"君子成人之美，不成人之惡。小人反是。",trans:"君子成全別人的好事、不促成壞事；小人恰恰相反。"},
+  {part:"論君子",src:"《子路》",orig:"君子和而不同，小人同而不和。",trans:"君子求和諧而不盲從附和，小人只附和卻不能和諧。"},
+  {part:"論君子",src:"《里仁》",orig:"君子喻於義，小人喻於利。",trans:"君子看重道義，小人看重利益。"},
+  {part:"論君子",src:"《憲問》",orig:"君子恥其言而過其行。",trans:"君子以說得多、做得少為恥。"},
+  {part:"論君子",src:"《顏淵》",orig:"司馬牛問君子。子曰：君子不憂不懼。內省不疚，夫何憂何懼？",trans:"君子不憂愁、不畏懼；自我反省而問心無愧，還有甚麼可憂懼？"}
+];
+const NOTES = [
+  {t:"約",d:"窮困、貧困"},{t:"安仁",d:"安於仁道，以行仁為心安"},{t:"利仁",d:"認為行仁有利而去實行"},
+  {t:"惡乎成名",d:"憑甚麼成就名聲"},{t:"終食之間",d:"吃一頓飯的短暫時間"},{t:"造次",d:"倉卒、匆忙急遽之時"},
+  {t:"顛沛",d:"困頓挫折、流離失所"},{t:"克己復禮",d:"約束自己使言行合禮"},{t:"歸仁",d:"稱許其為仁"},
+  {t:"坦蕩蕩",d:"心境寬廣安定"},{t:"長戚戚",d:"常懷憂懼、患得患失"},{t:"喻",d:"明白、看重"},
+  {t:"不憂不懼",d:"不憂愁、不畏懼"},{t:"殺身以成仁",d:"犧牲生命成全仁德"}
+];
+const FILL = [
+  {text:"仁者安仁，知者【　】。",ans:"利仁",opts:["利仁","成仁","歸仁","處仁"],note:"仁者安於仁，智者因知仁有利而行仁。"},
+  {text:"無求生以害仁，有【　】以成仁。",ans:"殺身",opts:["捨生","殺身","忘身","犧牲"],note:"「殺身以成仁」是名句。"},
+  {text:"一日克己復禮，天下【　】焉。",ans:"歸仁",opts:["歸仁","成仁","近仁","為仁"],note:"「天下歸仁」：天下稱許他為仁。"},
+  {text:"非禮勿視，非禮勿聽，非禮勿言，非禮【　】。",ans:"勿動",opts:["勿動","勿為","勿行","勿思"],note:"視、聽、言、動皆須合禮。"},
+  {text:"君子坦蕩蕩，小人【　】。",ans:"長戚戚",opts:["長戚戚","常憂懼","多患失","長悲戚"],note:"坦蕩蕩對長戚戚。"},
+  {text:"君子成人之美，不成人之【　】。",ans:"惡",opts:["惡","過","私","短"],note:"成好事、不成壞事。"},
+  {text:"君子和而不同，小人【　】而不和。",ans:"同",opts:["同","私","黨","爭"],note:"和而不同對同而不和。"},
+  {text:"君子喻於義，小人喻於【　】。",ans:"利",opts:["利","名","私","財"],note:"君子重義，小人重利。"},
+  {text:"敏於事而【　】於言，就有道而正焉。",ans:"慎",opts:["慎","訥","少","謹"],note:"做事勤敏、說話謹慎。"},
+  {text:"內省不疚，夫何憂【　】？",ans:"何懼",opts:["何懼","何慮","何患","何畏"],note:"內省不疚故無憂懼。"},
+  {text:"不仁者不可以久處約，不可以長處【　】。",ans:"樂",opts:["樂","安","富","逸"],note:"不仁者不能久處窮困或安樂。"},
+  {text:"君子恥其言而【　】其行。",ans:"過",opts:["過","違","失","悖"],note:"以言過其行為恥。"}
+];
+const TRAITS = [
+  {t:"坦蕩蕩",who:1},{t:"長戚戚",who:0},{t:"喻於義",who:1},{t:"喻於利",who:0},
+  {t:"和而不同",who:1},{t:"同而不和",who:0},{t:"成人之美",who:1},{t:"成人之惡",who:0},
+  {t:"不憂不懼",who:1},{t:"患得患失",who:0},{t:"敏事慎言",who:1},{t:"言過其行",who:0}
+];
+
+/* ============================================================
+   關卡（心魔）
+   ============================================================ */
+const STAGES = [
+  {name:"貪魔",face:"👺",hp:60,dmg:14,time:14,intro:"「富與貴，人之所欲！」貪魔擋住去路。",
+   quote:"「不以其道得之，不處也。」——你以正道破其貪念。"},
+  {name:"懼魔",face:"👻",hp:80,dmg:16,time:12,intro:"「患得患失，長戚戚……」懼魔散發不安。",
+   quote:"「內省不疚，夫何憂何懼？」——你以坦蕩驅散恐懼。"},
+  {name:"逐利魔",face:"🦹",hp:100,dmg:18,time:11,intro:"「利字當頭，何必講義？」逐利魔冷笑。",
+   quote:"「君子喻於義，小人喻於利。」——你以大義制勝。"},
+  {name:"小人王",face:"😈",hp:130,dmg:20,time:10,intro:"最終之戰！小人王集貪、懼、僞於一身。",
+   quote:"「殺身以成仁。」——你克己復禮，修成君子！"}
+];
+
+/* ============================================================
+   狀態
+   ============================================================ */
+const SAVE="lunren_battle_v2";
+let save=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s)return s;}catch(e){}return{cleared:0,best:{}};}
+function persist(){try{localStorage.setItem(SAVE,JSON.stringify(save));}catch(e){}}
+
+/* ============================================================
+   工具
+   ============================================================ */
+const $=s=>document.querySelector(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return s;}
+
+/* 音效 (WebAudio) */
+let AC=null,sound=true;
+function beep(freq,dur,type,vol){
+  if(!sound)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"square";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.15,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(dur||.15));
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||.15));
+  }catch(e){}
+}
+const sfx={
+  hit(){beep(180,.12,"sawtooth",.18);setTimeout(()=>beep(120,.14,"sawtooth",.15),40);},
+  good(){beep(660,.09,"square",.14);setTimeout(()=>beep(990,.12,"square",.14),80);},
+  bad(){beep(150,.22,"sawtooth",.18);},
+  win(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.16),i*120));},
+  lose(){[400,300,200].forEach((f,i)=>setTimeout(()=>beep(f,.25,"sawtooth",.16),i*160));}
+};
+function flash(cls){const f=$("#flash");f.className="flash "+cls;void f.offsetWidth;}
+
+/* ============================================================
+   出題引擎：混合題型
+   ============================================================ */
+function makeQuestion(){
+  const type=["fill","fill","mean","trans","trait"][Math.random()*5|0];
+  if(type==="fill"){
+    const q=FILL[Math.random()*FILL.length|0];
+    return{type:"填空",text:q.text.replace("【　】",'<span class="blank">？</span>'),
+      ans:q.ans,opts:shuffle(q.opts),note:q.note,two:true};
+  }
+  if(type==="mean"){
+    const n=NOTES[Math.random()*NOTES.length|0];
+    const distract=shuffle(NOTES.filter(x=>x.t!==n.t)).slice(0,3).map(x=>x.d);
+    return{type:"解字",text:`「<span class="hl">${n.t}</span>」的意思是？`,
+      ans:n.d,opts:shuffle([n.d,...distract]),note:`「${n.t}」＝${n.d}。`};
+  }
+  if(type==="trans"){
+    const v=VERSES[Math.random()*VERSES.length|0];
+    const short=t=>t.length>34?t.slice(0,32)+"…":t;
+    const distract=shuffle(VERSES.filter(x=>x.orig!==v.orig)).slice(0,3).map(x=>short(x.trans));
+    return{type:"語譯",text:`下句意思是？<br><span class="hl">「${v.orig.length>30?v.orig.slice(0,28)+"…":v.orig}」</span>`,
+      ans:short(v.trans),opts:shuffle([short(v.trans),...distract]),note:`出自 ${v.src}。`};
+  }
+  // trait: 君子定小人
+  const askJun=Math.random()<0.5;
+  const pool=shuffle(TRAITS);
+  const right=pool.find(x=>x.who===(askJun?1:0));
+  const wrongs=shuffle(pool.filter(x=>x.who!==(askJun?1:0))).slice(0,3).map(x=>x.t);
+  return{type:"辨人",text:`以下哪項是「<span class="hl">${askJun?"君子":"小人"}</span>」的表現？`,
+    ans:right.t,opts:shuffle([right.t,...wrongs]),note:`${right.t} → ${askJun?"君子":"小人"}。`};
+}
+
+/* ============================================================
+   畫面：主選單
+   ============================================================ */
+function renderHome(){
+  const rows=STAGES.map((s,i)=>{
+    const locked=i>save.cleared;
+    const best=save.best[i];
+    const medal=best?"★".repeat(best)+"☆".repeat(3-best):(locked?"🔒":"");
+    return `<button class="stage-row ${locked?'locked':''}" data-i="${i}" ${locked?'disabled':''}>
+      <span class="face">${s.face}</span>
+      <span class="info"><h3>第${i+1}關　${s.name}</h3><small>HP ${s.hp} · 限時 ${s.time}s/題</small></span>
+      <span class="medal">${medal}</span>
+    </button>`;
+  }).join("");
+  $("#screen").innerHTML=`<div class="home">
+    <div class="hero">🧑‍🎓</div>
+    <p class="desc">你係修行中嘅學生。答啱《論語》題目就出招攻擊心魔，<b style="color:var(--gold)">答得越快、連擊越高，傷害越大</b>；答錯就俾心魔反擊。擊敗全部心魔，即可修成君子！</p>
+    <div class="toprec">已通關 ${save.cleared}/${STAGES.length}</div>
+    <div class="stage-picker">${rows}</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn ghost" id="howBtn">玩法</button>
+      <button class="btn ghost" id="soundBtn">${sound?"🔊 音效開":"🔇 音效關"}</button>
+      <button class="btn ghost" id="resetBtn">重置進度</button>
+    </div>
+  </div>`;
+  document.querySelectorAll(".stage-row:not(.locked)").forEach(b=>b.onclick=()=>startBattle(+b.dataset.i));
+  $("#soundBtn").onclick=()=>{sound=!sound;renderHome();};
+  $("#howBtn").onclick=()=>alert("玩法：\n每題限時作答，計時條越滿代表越快 → 傷害越高。\n連續答啱會累積連擊(Combo)，額外加傷。\n答錯冇傷害，仲會俾心魔攻擊，血歸零就要重打呢關。\n擊敗心魔即可過關，解鎖下一個心魔！");
+  $("#resetBtn").onclick=()=>{if(confirm("清除所有通關進度？")){save={cleared:0,best:{}};persist();renderHome();}};
+}
+
+/* ============================================================
+   戰鬥
+   ============================================================ */
+function startBattle(idx){
+  const stage=STAGES[idx];
+  let youHP=100,foeHP=stage.hp,combo=0,answered=false,qCount=0,timer=null,timeLeft=0,curQ=null;
+  const YOU_MAX=100,FOE_MAX=stage.hp;
+
+  $("#screen").innerHTML=`<div id="battle">
+    <div class="topbtns">
+      <button class="btn ghost" id="fleeBtn">← 撤退</button>
+      <button class="sndbtn" id="sndToggle">${sound?"🔊":"🔇"}</button>
+    </div>
+    <div class="hud">
+      <div class="fighter hp-you">
+        <div class="name">🧑‍🎓 修行者 <span class="lv">Lv.修心</span></div>
+        <div class="hpbar"><div class="hpfill" id="youHP" style="width:100%"></div><span class="hptext" id="youHPt">100/100</span></div>
+      </div>
+      <div class="fighter hp-foe">
+        <div class="name" style="justify-content:flex-end;">${stage.name} ${stage.face}</div>
+        <div class="hpbar"><div class="hpfill" id="foeHP" style="width:100%"></div><span class="hptext" id="foeHPt">${FOE_MAX}/${FOE_MAX}</span></div>
+      </div>
+    </div>
+    <div class="arena" id="arena">
+      <div class="ground"></div>
+      <div class="sprite you" id="spYou">🧑‍🎓</div>
+      <div class="sprite foe" id="spFoe">${stage.face}</div>
+      <div class="combo-badge hidden" id="comboBadge"><div class="n" id="comboN">0</div><div class="lbl">COMBO</div></div>
+    </div>
+    <div class="timerbar"><div class="timerfill" id="timer"></div></div>
+    <div class="qbox" id="qbox"></div>
+  </div>`;
+
+  $("#fleeBtn").onclick=()=>{clearInterval(timer);renderHome();};
+  $("#sndToggle").onclick=()=>{sound=!sound;$("#sndToggle").textContent=sound?"🔊":"🔇";};
+
+  function setHP(){
+    $("#youHP").style.width=Math.max(0,youHP/YOU_MAX*100)+"%";
+    $("#foeHP").style.width=Math.max(0,foeHP/FOE_MAX*100)+"%";
+    $("#youHPt").textContent=Math.max(0,youHP|0)+"/"+YOU_MAX;
+    $("#foeHPt").textContent=Math.max(0,foeHP|0)+"/"+FOE_MAX;
+  }
+
+  function nextQ(){
+    answered=false;curQ=makeQuestion();qCount++;
+    timeLeft=stage.time*1000;
+    const two=curQ.opts.length===4 && curQ.opts.every(o=>o.length<=4);
+    const optHtml=curQ.opts.map((o,i)=>
+      `<button class="opt" data-v="${encodeURIComponent(o)}"><span class="k">${"ABCD"[i]}</span><span>${o}</span></button>`
+    ).join("");
+    $("#qbox").innerHTML=`
+      <div class="qmeta"><span class="qtype">${curQ.type}</span><span>第 ${qCount} 題 · Combo ${combo}</span></div>
+      <div class="qtext">${curQ.text}</div>
+      <div class="opts ${two?'two':''}">${optHtml}</div>
+      <div class="qnote" id="qnote"></div>`;
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+    startTimer();
+  }
+
+  function startTimer(){
+    const bar=$("#timer");bar.classList.remove("warn");
+    const total=stage.time*1000,t0=performance.now();
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      timeLeft=total-(performance.now()-t0);
+      const pct=Math.max(0,timeLeft/total*100);
+      bar.style.width=pct+"%";
+      if(pct<35)bar.classList.add("warn");
+      if(timeLeft<=0){clearInterval(timer);if(!answered)timeUp();}
+    },50);
+  }
+
+  function timeUp(){
+    answered=true;
+    document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;
+      if(decodeURIComponent(b.dataset.v)===curQ.ans)b.classList.add("correct");});
+    combo=0;updateCombo();
+    foeAttack("超時！");
+    showNote(false);
+  }
+
+  function answer(btn){
+    if(answered)return;answered=true;clearInterval(timer);
+    const chosen=decodeURIComponent(btn.dataset.v);
+    const ok=chosen===curQ.ans;
+    document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;
+      const v=decodeURIComponent(b.dataset.v);
+      if(v===curQ.ans)b.classList.add("correct");
+      else if(b===btn)b.classList.add("wrong");});
+    if(ok){
+      combo++;updateCombo();
+      const speed=Math.max(.2,timeLeft/(stage.time*1000)); // 0.2~1
+      const base=10+Math.round(speed*10);                  // 12~20
+      const dmg=Math.round(base*(1+ (combo-1)*0.25));       // combo bonus
+      youAttack(dmg);
+    }else{
+      combo=0;updateCombo();
+      foeAttack();
+    }
+    showNote(ok);
+  }
+
+  function showNote(ok){
+    const n=$("#qnote");
+    n.innerHTML=(ok?"✓ ":"✗ 正確：<b>"+curQ.ans+"</b>　")+curQ.note;
+    n.classList.add("show");
+    setTimeout(()=>{ if(youHP>0&&foeHP>0) nextQ(); }, ok?900:1600);
+  }
+
+  function updateCombo(){
+    const badge=$("#comboBadge");
+    if(combo>=2){badge.classList.remove("hidden");$("#comboN").textContent=combo;
+      badge.animate([{transform:"translateX(-50%) scale(1.5)"},{transform:"translateX(-50%) scale(1)"}],{duration:250});
+    }else badge.classList.add("hidden");
+  }
+
+  function youAttack(dmg){
+    sfx.good();
+    const you=$("#spYou"),foe=$("#spFoe");
+    you.classList.add("attack");
+    setTimeout(()=>{
+      foe.classList.add("hit");sfx.hit();flash("gold");
+      foeHP=Math.max(0,foeHP-dmg);setHP();
+      floatDmg(dmg,true);burst($("#arena").offsetWidth*0.75,90,"#e8b769");
+    },160);
+    setTimeout(()=>{you.classList.remove("attack");foe.classList.remove("hit");},520);
+    if(foeHP-dmg<=0||foeHP<=0){setTimeout(()=>win(),700);}
+  }
+
+  function foeAttack(reason){
+    const you=$("#spYou"),foe=$("#spFoe");
+    foe.classList.add("attack");
+    setTimeout(()=>{
+      you.classList.add("hit");sfx.bad();flash("red");
+      youHP=Math.max(0,youHP-stage.dmg);setHP();
+      floatDmg(stage.dmg,false);burst($("#arena").offsetWidth*0.2,90,"#e5514b");
+    },160);
+    setTimeout(()=>{foe.classList.remove("attack");you.classList.remove("hit");},520);
+    if(youHP-stage.dmg<=0||youHP<=0){setTimeout(()=>lose(),700);}
+  }
+
+  function floatDmg(n,onFoe){
+    const a=$("#arena"),el=document.createElement("div");
+    el.className="float";el.textContent="-"+n;
+    el.style.color=onFoe?"#ffd98a":"#ff8a84";
+    el.style.left=(onFoe?70:20)+"%";el.style.bottom="120px";
+    a.appendChild(el);setTimeout(()=>el.remove(),1000);
+  }
+  function burst(x,y,color){
+    const a=$("#arena");
+    for(let i=0;i<10;i++){
+      const p=document.createElement("div");p.className="particle";p.style.background=color;
+      p.style.left=x+"px";p.style.bottom=y+"px";a.appendChild(p);
+      const ang=Math.random()*Math.PI*2,dist=30+Math.random()*50;
+      p.animate([{transform:"translate(0,0)",opacity:1},
+        {transform:`translate(${Math.cos(ang)*dist}px,${-Math.sin(ang)*dist}px)`,opacity:0}],
+        {duration:500+Math.random()*300,easing:"ease-out"});
+      setTimeout(()=>p.remove(),820);
+    }
+  }
+
+  function win(){
+    clearInterval(timer);sfx.win();
+    const stars=youHP>75?3:youHP>40?2:1;
+    if(idx>=save.cleared)save.cleared=idx+1;
+    if(!save.best[idx]||stars>save.best[idx])save.best[idx]=stars;
+    persist();
+    const isFinal=idx===STAGES.length-1;
+    overlay({
+      face:isFinal?"🎓":"⚔️",cls:"win",
+      title:isFinal?"修成君子！":"擊敗 "+stage.name+"！",
+      stars,
+      quote:stage.quote,
+      body:isFinal?"你已通過全部試煉，克己復禮，成人之美。<br>謹守此心，便是君子之道。":`剩餘體力 ${youHP|0}／100`,
+      buttons:isFinal?
+        [["返回主頁",renderHome]]:
+        [["下一關",()=>startBattle(idx+1)],["返回主頁",renderHome]]
+    });
+  }
+  function lose(){
+    clearInterval(timer);sfx.lose();
+    overlay({face:"💀",cls:"lose",title:"心魔未除…",stars:0,
+      quote:"「志士仁人，無求生以害仁。」再接再厲！",
+      body:"被 "+stage.name+" 擊敗了。溫習範文，再戰一場？",
+      buttons:[["再挑戰",()=>startBattle(idx)],["返回主頁",renderHome]]});
+  }
+
+  setHP();nextQ();
+}
+
+/* ---------- overlay ---------- */
+function overlay({face,cls,title,stars,quote,body,buttons}){
+  const ov=document.createElement("div");ov.className="overlay";
+  const starHtml=stars!==undefined?`<div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>`:"";
+  ov.innerHTML=`<div class="card-result">
+    <div class="rface">${face}</div>
+    <h2 class="${cls}">${title}</h2>
+    ${starHtml}
+    <p>${body}</p>
+    <div class="quote">${quote}</div>
+    <div class="btns"></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const bwrap=ov.querySelector(".btns");
+  buttons.forEach(([label,fn],i)=>{
+    const b=document.createElement("button");
+    b.className="btn"+(i>0?" ghost":"");b.textContent=label;
+    b.onclick=()=>{ov.remove();fn();};bwrap.appendChild(b);
+  });
+}
+
+renderHome();
+</script>
+</body>
+</html>
